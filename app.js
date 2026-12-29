@@ -146,7 +146,7 @@ function salon() {
   <section class="carte"><h2>${n} joueur${n > 1 ? "s" : ""}</h2><ul class="liste">${l.map(u => `<li>${av(P[u])}<span class="n">${esc(P[u].name)}${u === uid ? " (toi)" : ""}</span>${S.room.meta.host === u ? `<span class="note">hôte</span>` : ""}</li>`).join("")}</ul></section>
   ${h ? `<button class="btn" id="go" ${n < MIN ? "disabled" : ""}>${n < MIN ? `Il manque ${MIN - n} joueur${MIN - n > 1 ? "s" : ""}` : "Distribuer les mots"}</button>
   <section class="carte"><h2>Réglages</h2>
-  <div class="regl"><div><b>Intrus</b><small>${r.intrus ? "Choisi par toi" : "Automatique selon le nombre de joueurs"}</small></div><div class="pas"><button class="rond" data-i="-1" aria-label="Moins" ${nb <= 1 ? "disabled" : ""}>−</button><b>${nb}</b><button class="rond" data-i="1" aria-label="Plus" ${nb >= mx ? "disabled" : ""}>+</button></div></div>
+  <div class="regl"><div><b>Intrus</b><small>${nb > 1 ? "Ils ont tous le même mot" : "Appuie sur + pour en ajouter"}</small></div><div class="pas"><button class="rond" data-i="-1" aria-label="Moins" ${nb <= 1 ? "disabled" : ""}>−</button><b>${nb}</b><button class="rond" data-i="1" aria-label="Plus" ${nb >= mx ? "disabled" : ""}>+</button></div></div>
   ${sw("sait", r.sait, "L'intrus sait qui il est", "Sinon, chacun découvre son camp en jouant")}
   ${sw("ecrit", r.ecrit, "Indices écrits", "Pour jouer à distance : chacun tape son indice à son tour")}
   <h2>Rôles</h2>${sw("love", r.roles.love, "Amoureux", n < LOVE_MIN ? "À partir de 5 joueurs" : "Si l'un part, l'autre aussi")}${sw("venge", r.roles.venge, "Vengeresse", "Éliminée, elle emporte quelqu'un")}${sw("ghost", r.roles.ghost, "Fantôme", "Éliminé, il vote encore")}${sw("just", r.roles.just, "Déesse de la justice", "Elle tranche les égalités")}
@@ -188,9 +188,10 @@ function jeu() {
   const choix = (l, pub) => `<div class="liste">${l.map(u => `<button class="cible" data-c="${esc(u)}" aria-pressed="${(S.sel || (st[uid] || {}).t) === u}">${av(g.P[u])}<span class="n">${nom(u)}</span></button>`).join("")}</div>`;
   const morts = () => g.deaths.map(d => { const p = g.P[d.u], c = { vote: "désigné par le vote", just: "condamné par la Déesse", love: "suit son amoureux", venge: "emporté par la Vengeresse", parti: "a quitté la partie" }[d.cause];
     return `<section class="verdict ${p.camp}">${av(p)}<b>${esc(p.name)} : ${p.camp === "i" ? "intrus !" : "civil"}</b><p>${p.role ? ROLES[p.role].nom + ", " : ""}${c}</p></section>`; }).join("");
+  const ni = g.order.filter(u => g.P[u].camp === "i").length, combien = `<p class="sous">${ni > 1 ? `Il y a ${ni} intrus dans cette partie.` : "Il y a un seul intrus dans cette partie."}</p>`;
   let html = "";
   if (!me && g.phase !== "end") html = `<h1>Partie en cours</h1><p class="sous">Tu joueras à la prochaine. Il reste ${vivants(g).length} joueurs.</p>`;
-  else if (g.phase === "reveal") html = `<h1>Découvre ton mot</h1><button class="mot gros" id="gros"></button><button class="btn" id="lu" ${fait(uid) || !lu ? "disabled" : ""}>${fait(uid) ? "C'est noté" : "J'ai retenu mon mot"}</button>${attente("On attend")}${debloquer("Commencer sans attendre")}`;
+  else if (g.phase === "reveal") html = `<h1>Découvre ton mot</h1>${combien}<button class="mot gros" id="gros"></button><button class="btn" id="lu" ${fait(uid) || !lu ? "disabled" : ""}>${fait(uid) ? "C'est noté" : "J'ai retenu mon mot"}</button>${attente("On attend")}${debloquer("Commencer sans attendre")}`;
   else if (g.phase === "talk") {
     const v = vivants(g), qui = parleur(g, P, st), vieux = u => g.hist.map(x => x.c && x.c[u]).filter(Boolean);
     html = `<h1>${g.ecrit ? (qui ? (qui === uid ? "À toi : ton indice" : `${nom(qui)} écrit…`) : "Discutez, puis votez") : "Décrivez votre mot"}</h1>${g.ecrit ? "" : `<p class="sous">Un indice chacun, dans cet ordre, sans dire le mot.</p>`}

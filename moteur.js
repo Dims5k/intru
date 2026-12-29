@@ -6,7 +6,7 @@ const ROLES = {
   just: { nom: "La Déesse de la justice", txt: "En cas d'égalité des votes, c'est toi qui tranches, même éliminée." }
 };
 const MIN = 3, MAX = 12, LOVE_MIN = 5;
-const autoIntrus = n => n >= 11 ? 3 : n >= 7 ? 2 : 1;
+const autoIntrus = () => 1; /* un seul intrus, sauf si l'hôte en ajoute */
 const maxIntrus = n => Math.max(1, Math.ceil(n / 2) - 1);
 function melange(a, r = Math.random) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
