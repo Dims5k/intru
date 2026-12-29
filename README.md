@@ -2,7 +2,7 @@
 
 Tout le monde a le même mot, sauf un. Chacun joue sur son téléphone, avec un code de partie. De 3 à 12 joueurs.
 
-Jouer : https://dims5k.github.io/Intrus/
+Jouer : https://dims5k.github.io/intru/
 
 ## Brancher la base en ligne (une seule fois)
 
