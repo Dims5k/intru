@@ -41,8 +41,9 @@ input.code { text-transform: uppercase; letter-spacing: .3em; font-weight: 800; 
 .mort .n { text-decoration: line-through; } .mort .av { filter: grayscale(1); opacity: .55; }
 .cible { background: var(--creux); border-radius: 12px; padding: 8px 12px; min-height: 58px; border: 3px solid transparent; }
 .cible[aria-pressed=true] { background: var(--jaune); border-color: var(--encre); }
-.rond { width: 44px; height: 44px; border-radius: 10px; background: var(--creux); font-weight: 800; font-size: 20px; flex: none; color: var(--encre); }
-.rond:disabled { opacity: .4; }
+.nbs { display: flex; gap: 8px; }
+.nb { flex: 1; min-width: 0; height: 58px; border-radius: 12px; background: var(--creux); color: var(--encre); font-weight: 800; font-size: 24px; border: 3px solid transparent; }
+.nb[aria-pressed=true] { background: var(--intrus); border-color: var(--encre); }
 .haut { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; color: var(--menthe); }
 .haut button { min-height: 44px; padding: 0 14px; border-radius: 10px; background: var(--tapis2); color: var(--carte); font-weight: 600; }
 .codeg { font-size: 54px; font-weight: 800; letter-spacing: .14em; text-align: center; line-height: 1; padding-left: .14em; }
@@ -53,7 +54,6 @@ input.code { text-transform: uppercase; letter-spacing: .3em; font-weight: 800; 
 .sw::before { content: ""; position: absolute; inset: -6px; }
 .sw::after { content: ""; position: absolute; width: 26px; height: 26px; border-radius: 13px; background: #fff; top: 3px; left: 3px; transition: transform .15s; }
 .sw[aria-checked=true] { background: var(--tapis); } .sw[aria-checked=true]::after { transform: translateX(22px); }
-.pas { display: flex; align-items: center; gap: 8px; flex: none; } .pas b { min-width: 46px; text-align: center; }
 .puces { display: flex; flex-wrap: wrap; gap: 8px; }
 .puce { min-height: 44px; padding: 0 14px; border-radius: 10px; background: var(--creux); font-weight: 600; color: var(--encre); font-size: 16px; }
 .puce[aria-pressed=true] { background: var(--tapis); color: var(--carte); }

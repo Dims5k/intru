@@ -144,20 +144,20 @@ function salon() {
   app.innerHTML = `<div class="haut"><span>Salle d'attente</span><button id="menu">Menu</button></div>
   <section class="carte"><p class="codeg" aria-label="Code ${[...S.code].join(" ")}">${S.code}</p><div class="qr">${q}</div><button class="btn sec" id="part">Inviter par lien</button></section>
   <section class="carte"><h2>${n} joueur${n > 1 ? "s" : ""}</h2><ul class="liste">${l.map(u => `<li>${av(P[u])}<span class="n">${esc(P[u].name)}${u === uid ? " (toi)" : ""}</span>${S.room.meta.host === u ? `<span class="note">hôte</span>` : ""}</li>`).join("")}</ul></section>
-  ${h ? `<button class="btn" id="go" ${n < MIN ? "disabled" : ""}>${n < MIN ? `Il manque ${MIN - n} joueur${MIN - n > 1 ? "s" : ""}` : "Distribuer les mots"}</button>
+  ${h ? `<section class="carte"><h2>Combien d'intrus ?</h2><div class="nbs" role="group" aria-label="Nombre d'intrus">${Array.from({ length: mx }, (_, k) => `<button class="nb" data-i="${k + 1}" aria-pressed="${nb === k + 1}">${k + 1}</button>`).join("")}</div><p class="sous">${mx < 2 ? "Dès 5 joueurs, tu pourras en mettre 2." : nb > 1 ? "Les intrus ont tous le même mot, mais ne se connaissent pas." : "Un seul joueur aura un mot différent."}</p></section>
+  <button class="btn" id="go" ${n < MIN ? "disabled" : ""}>${n < MIN ? `Il manque ${MIN - n} joueur${MIN - n > 1 ? "s" : ""}` : "Distribuer les mots"}</button>
   <section class="carte"><h2>Réglages</h2>
-  <div class="regl"><div><b>Intrus</b><small>${nb > 1 ? "Ils ont tous le même mot" : "Appuie sur + pour en ajouter"}</small></div><div class="pas"><button class="rond" data-i="-1" aria-label="Moins" ${nb <= 1 ? "disabled" : ""}>−</button><b>${nb}</b><button class="rond" data-i="1" aria-label="Plus" ${nb >= mx ? "disabled" : ""}>+</button></div></div>
   ${sw("sait", r.sait, "L'intrus sait qui il est", "Sinon, chacun découvre son camp en jouant")}
   ${sw("ecrit", r.ecrit, "Indices écrits", "Pour jouer à distance : chacun tape son indice à son tour")}
   <h2>Rôles</h2>${sw("love", r.roles.love, "Amoureux", n < LOVE_MIN ? "À partir de 5 joueurs" : "Si l'un part, l'autre aussi")}${sw("venge", r.roles.venge, "Vengeresse", "Éliminée, elle emporte quelqu'un")}${sw("ghost", r.roles.ghost, "Fantôme", "Éliminé, il vote encore")}${sw("just", r.roles.just, "Déesse de la justice", "Elle tranche les égalités")}
   <h2>Thèmes</h2><div class="puces"><button class="puce" data-t="" aria-pressed="${!r.themes.length}">Tous</button>${Object.keys(THEMES).map(t => `<button class="puce" data-t="${t}" aria-pressed="${r.themes.includes(t)}">${THEMES[t].nom}</button>`).join("")}</div></section>`
-  : `<p class="sous" style="text-align:center">${esc((P[S.room.meta.host] || {}).name || "L'hôte")} lance la partie quand tout le monde est là.</p>`}`;
+  : `<p class="sous" style="text-align:center">${esc((P[S.room.meta.host] || {}).name || "L'hôte")} lance la partie quand tout le monde est là. ${nb > 1 ? `Il y aura ${nb} intrus.` : "Il y aura un seul intrus."}</p>`}`;
   $("#menu").onclick = menu;
   $("#part").onclick = async () => { const d = { title: "Intrus", text: `Rejoins ma partie d'Intrus, code ${S.code}`, url: lien() }; try { if (navigator.share) await navigator.share(d); else { await navigator.clipboard.writeText(lien()); toast("Lien copié"); } } catch (e) {} };
   if (!h) return;
   const maj = x => { store.set("regl", x); S.room.set = JSON.stringify(x); rendre(); db("PUT", S.code + "/set", S.room.set).catch(() => toast("Réglage non enregistré.")); };
   $("#go").onclick = e => { e.target.disabled = true; lancer(S.prev); };
-  app.querySelectorAll("[data-i]").forEach(b => b.onclick = () => { const v = nb + +b.dataset.i; maj({ ...r, intrus: v === autoIntrus(n) ? 0 : v }); });
+  app.querySelectorAll("[data-i]").forEach(b => b.onclick = () => { const v = +b.dataset.i; maj({ ...r, intrus: v === autoIntrus(n) ? 0 : v }); });
   app.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { const k = b.dataset.s; maj(k in ROLES ? { ...r, roles: { ...r.roles, [k]: !r.roles[k] } } : { ...r, [k]: !r[k] }); });
   app.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { const t = b.dataset.t; maj({ ...r, themes: !t ? [] : r.themes.includes(t) ? r.themes.filter(x => x !== t) : [...r.themes, t] }); });
 }

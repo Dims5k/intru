@@ -28,6 +28,7 @@ const srv = http.createServer((q, r) => { const u = new URL(q.url, "http://x"); 
   for (const n of N.slice(1)) { const p = await ouvrir(n, n === "Lina" ? B : B + "/?c=" + code); if (n === "Lina") await p.fill("#code", code.toLowerCase()); await p.click("#join"); await p.waitForSelector(".codeg"); P.push(p); }
   const dup = await ouvrir("salim", B + "/?c=" + code); await dup.click("#join"); await dup.waitForFunction(() => document.querySelector("#err").textContent.includes("déjà pris")); await dup.context().close();
   await h.waitForFunction(() => document.querySelectorAll(".liste li").length === 6); if (OUT) await h.screenshot({ path: OUT + "/2-salon.png", fullPage: true });
+  await h.click('[data-i="2"]'); await h.waitForSelector('[data-i="2"][aria-pressed=true]'); await P[1].waitForFunction(() => document.body.innerText.includes("Il y aura 2 intrus")); await shot(h, "2-choix");
   const G = () => JSON.parse(D.rooms[code].g), vu = {};
   const attendre = async (fn, t = 9000) => { const f = Date.now() + t; while (!fn()) { if (Date.now() > f) throw new Error("délai dépassé en phase " + (D.rooms[code].g ? G().phase : "salon") + " " + fn); await new Promise(k => setTimeout(k, 25)); } };
   for (let partie = 0; partie < +(process.env.N || 8); partie++) {
@@ -35,7 +36,7 @@ const srv = http.createServer((q, r) => { const u = new URL(q.url, "http://x"); 
     else if (partie === 1) { await h.click("#sal"); await h.click("[data-s=ecrit]"); await h.click("[data-s=sait]"); await h.click("[data-s=just]"); await h.click("#go"); }
     else { await h.click("#re"); }
     await attendre(() => D.rooms[code].g && G().phase === "reveal");
-    const ids = {}; for (const p of P) ids[await p.evaluate(() => uid)] = p; const U = Object.keys(ids);
+    assert.equal(Object.values(G().P).filter(p => p.camp === "i").length, 2); const ids = {}; for (const p of P) ids[await p.evaluate(() => uid)] = p; const U = Object.keys(ids);
     for (const u of U) { const p = ids[u], g = G(), m = p.locator("#gros"); await m.waitFor(); assert(!(await m.textContent()).includes(g.mots[g.P[u].camp])); const b = await m.boundingBox(); await p.mouse.move(b.x + 50, b.y + 50); await p.mouse.down();
       const t = await m.textContent(); assert(t.includes(g.mots[g.P[u].camp]), t); if (g.P[u].role && !vu["r" + g.P[u].role]) { vu["r" + g.P[u].role] = 1; await shot(p, "3-mot-" + g.P[u].role); } await p.mouse.up(); await p.waitForTimeout(partie ? 0 : 50); await p.click("#lu", { timeout: 4000 }); }
     let s = 0;
