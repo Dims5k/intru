@@ -207,7 +207,7 @@ function jeu() {
     const n = {}; Object.values(g.votes).forEach(t => { n[t] = (n[t] || 0) + 1; });
     html = `${g.deaths.length ? morts() : `<h1>Personne n'est éliminé</h1><p class="sous">Les votes n'ont pas pu départager.</p>`}
     ${(g.malus || []).length ? `<section class="carte"><h2>Mauvaise pioche : −${MALUS} points</h2><p>${g.malus.map(nom).join(", ")} ${g.malus.length > 1 ? "ont" : "a"} voté contre un civil.</p></section>` : ""}
-    ${Object.keys(g.votes).length ? `<section class="carte"><h2>Les votes</h2><ul class="liste">${Object.keys(n).sort((a, b) => n[b] - n[a]).map(t => `<li>${av(g.P[t])}<span class="n">${nom(t)}</span><span class="note">${Object.keys(g.votes).filter(u => g.votes[u] === t).map(nom).join(", ")}</span></li>`).join("")}</ul></section>` : ""}
+    ${Object.keys(g.votes).length ? `<section class="carte"><h2>Les votes</h2><ul class="liste">${Object.keys(n).sort((a, b) => n[b] - n[a]).map(t => `<li>${av(g.P[t])}<span class="n">${nom(t)}<small class="sous" style="display:block;font-weight:400">Vote de ${Object.keys(g.votes).filter(u => g.votes[u] === t).map(nom).join(", ")}</small></span><b>${n[t]}</b></li>`).join("")}</ul></section>` : ""}
     ${h ? `<button class="btn" id="force">${g.win ? "Voir qui a gagné" : "Tour suivant"}</button>` : `<p class="sous">${esc((P[S.room.meta.host] || {}).name || "L'hôte")} lance la suite.</p>`}`;
   } else if (g.phase === "end") {
     const plusieurs = g.order.filter(u => g.P[u].camp === "i").length > 1;
