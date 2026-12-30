@@ -28,4 +28,9 @@ g = mk(["venge", null, null, null, null, null], [..."ccccci"]); x = M.avancer(g,
 g = mk(["ghost", null, null, null, null], [..."cccci"]); g.P.u0.alive = false; assert(M.avancer(g, pl, v([null, 2, 1, 4, 3])) === null, "on attend le fantôme"); x = M.avancer(g, pl, v([4, 2, 1, 4, 3])); assert(!x.P.u4.alive, "le fantôme compte");
 g = mk(["just", null, null, null], [..."ccci"]); x = M.avancer(g, pl, v([3, 3, 1, 1])); assert(x.phase === "just" && x.tied.length === 2); x = M.avancer(x, pl, { u0: { t: "u3" } }); assert(x.win === "c", "déesse");
 g = mk([null, null, null, null], [..."ccci"]); x = M.avancer(g, pl, v([3, 3, 1, 1])); assert(x.phase === "vote" && x.revote); x = M.avancer(x, pl, v([3, 3, 1, 1])); assert(x.phase === "result" && !x.deaths.length, "double égalité");
+g = mk([null, null, null, null, null], [..."cccci"]); x = M.avancer(g, pl, v([1, 0, 0, 0, 2])); assert(!x.P.u0.alive); assert.deepEqual(x.malus, ["u1", "u2", "u3"]); assert.deepEqual(x.scores, { u1: -2, u2: -2, u3: -2 }, "malus");
+g = mk([null, null, null, null, null], [..."cccci"]); x = M.avancer(g, pl, v([4, 4, 4, 4, 0])); assert.deepEqual(x.malus, []); assert.deepEqual(x.scores, {}); x = M.avancer(x, pl, {}, true); assert(x.phase === "end" && x.scores.u0 === 2 && !x.scores.u4, "pas de malus contre l'intrus");
+g = mk(["just", null, null, null], [..."ccci"]); x = M.avancer(g, pl, v([3, 2, 1, 1])); assert(x.phase === "result" && x.scores.u2 === -2 && x.scores.u3 === -2 && !x.scores.u0);
+g = mk(["just", null, null, null, null], [..."cccci"]); x = M.avancer(g, pl, v([4, 2, 1, 1, 2])); assert(x.phase === "just" && !Object.keys(x.scores).length); x = M.avancer(x, pl, { u0: { t: "u1" } }); assert.deepEqual(x.scores, { u2: -2, u3: -2 }, "malus après la déesse");
+g = mk([null, null, null, null, null], [..."cccci"]); x = M.avancer(g, pl, v([4, 2, 1, 1, 2])); assert(x.revote && !Object.keys(x.scores).length, "pas de malus sur une égalité");
 console.log("règles OK", stat, causes, wins);

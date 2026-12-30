@@ -5,6 +5,7 @@ const ROLES = {
   ghost: { nom: "Le Fantôme", txt: "Une fois éliminé, tu continues à voter." },
   just: { nom: "La Déesse de la justice", txt: "En cas d'égalité des votes, c'est toi qui tranches, même éliminée." }
 };
+const MALUS = 2; /* points perdus quand on a voté contre un civil qui est éliminé */
 const MIN = 3, MAX = 12, LOVE_MIN = 5;
 const autoIntrus = () => 1; /* un seul intrus, sauf si l'hôte en ajoute */
 const maxIntrus = n => Math.max(1, Math.ceil(n / 2) - 1);
@@ -59,6 +60,8 @@ function avancer(g0, pl, st, force) {
   st = st || {}; const g = JSON.parse(JSON.stringify(g0));
   const phase = (p, o) => { g.seq++; g.phase = p; Object.assign(g, o || {}); return g; };
   const tuer = (u, cause) => { if (!g.P[u].alive) return; g.P[u].alive = false; g.deaths.push({ u, cause }); const a = partenaire(g, u); if (a && cause !== "parti") tuer(a, "love"); };
+  /* le vote a fait tomber un civil : ceux qui l'ont désigné perdent des points */
+  const punir = t => { g.malus = g.P[t].camp === "c" ? g.order.filter(u => g.votes[u] === t) : []; g.malus.forEach(u => { g.scores[u] = (g.scores[u] || 0) - MALUS; }); };
   const reste = c => vivants(g).filter(u => g.P[u].camp === c).length;
   const gagnant = () => !vivants(g).length ? "n" : !reste("i") ? "c" : reste("c") <= 1 ? "i" : null;
   const bilan = () => phase("result", { tied: [], revote: false, win: gagnant() });
@@ -78,20 +81,20 @@ function avancer(g0, pl, st, force) {
   if (g.phase === "talk") {
     if (!force && (parleur(g, pl, st) || !att.every(u => pret(g, u, st)))) return null;
     if (g.ecrit) { const c = {}; vivants(g).forEach(u => { if (st[u] && st[u].c) c[u] = String(st[u].c).slice(0, 40); }); g.hist.push({ turn: g.turn, c }); }
-    return phase("vote", { tied: [], revote: false, votes: {}, deaths: [] });
+    return phase("vote", { tied: [], revote: false, votes: {}, deaths: [], malus: [] });
   }
   if (g.phase === "vote") {
     if (!force && !att.every(u => valide(g, u, st) || !cibles(g, u).length)) return null;
     const votes = {}, n = {}; att.forEach(u => { const t = valide(g, u, st); if (t) { votes[u] = t; n[t] = (n[t] || 0) + 1; } });
     g.votes = votes; const max = Math.max(0, ...Object.values(n)), top = g.order.filter(u => n[u] === max && max > 0);
     if (!top.length) return bilan();
-    if (top.length === 1) { tuer(top[0], "vote"); return apres(); }
+    if (top.length === 1) { punir(top[0]); tuer(top[0], "vote"); return apres(); }
     if (deesse(g, pl)) return phase("just", { tied: top });
     if (!g.revote) return phase("vote", { tied: top, revote: true });
     return bilan();
   }
   if (g.phase === "just") {
-    const d = deesse(g, pl), t = d && valide(g, d, st); if (t) { tuer(t, "just"); return apres(); }
+    const d = deesse(g, pl), t = d && valide(g, d, st); if (t) { punir(t); tuer(t, "just"); return apres(); }
     return force || !d || !g.tied.length ? bilan() : null;
   }
   if (g.phase === "avenge") { const t = valide(g, g.avenger, st); if (t) { tuer(t, "venge"); return bilan(); } return force || !pl[g.avenger] ? bilan() : null; }
@@ -103,4 +106,4 @@ function avancer(g0, pl, st, force) {
   }
   return null;
 }
-if (typeof module !== "undefined") module.exports = { ROLES, MIN, MAX, LOVE_MIN, autoIntrus, maxIntrus, distribuer, avancer, attendus, cibles, parleur, partenaire, vivants, cle, deesse };
+if (typeof module !== "undefined") module.exports = { ROLES, MALUS, MIN, MAX, LOVE_MIN, autoIntrus, maxIntrus, distribuer, avancer, attendus, cibles, parleur, partenaire, vivants, cle, deesse };
