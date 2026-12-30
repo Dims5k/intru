@@ -5,7 +5,7 @@ const ROLES = {
   ghost: { nom: "Le Fantôme", txt: "Une fois éliminé, tu continues à voter." },
   just: { nom: "La Déesse de la justice", txt: "En cas d'égalité des votes, c'est toi qui tranches, même éliminée." }
 };
-const MALUS = 2; /* points perdus quand on a voté contre un civil qui est éliminé */
+const MALUS = 2; /* points perdus par un civil quand son vote fait éliminer un autre civil */
 const MIN = 3, MAX = 12, LOVE_MIN = 5;
 const autoIntrus = () => 1; /* un seul intrus, sauf si l'hôte en ajoute */
 const maxIntrus = n => Math.max(1, Math.ceil(n / 2) - 1);
@@ -60,13 +60,13 @@ function avancer(g0, pl, st, force) {
   st = st || {}; const g = JSON.parse(JSON.stringify(g0));
   const phase = (p, o) => { g.seq++; g.phase = p; Object.assign(g, o || {}); return g; };
   const tuer = (u, cause) => { if (!g.P[u].alive) return; g.P[u].alive = false; g.deaths.push({ u, cause }); const a = partenaire(g, u); if (a && cause !== "parti") tuer(a, "love"); };
-  /* le vote a fait tomber un civil : ceux qui l'ont désigné perdent des points */
-  const punir = t => { g.malus = g.P[t].camp === "c" ? g.order.filter(u => g.votes[u] === t) : []; g.malus.forEach(u => { g.scores[u] = (g.scores[u] || 0) - MALUS; }); };
+  /* le vote a fait tomber un civil : on note l'erreur des civils qui l'ont désigné (jamais celle de l'intrus). Rien n'est montré avant la fin. */
+  const punir = t => { if (g.P[t].camp !== "c") return; g.fautes = g.fautes || {}; g.order.forEach(u => { if (g.votes[u] === t && g.P[u].camp === "c") g.fautes[u] = (g.fautes[u] || 0) + 1; }); };
   const reste = c => vivants(g).filter(u => g.P[u].camp === c).length;
   const gagnant = () => !vivants(g).length ? "n" : !reste("i") ? "c" : reste("c") <= 1 ? "i" : null;
   const bilan = () => phase("result", { tied: [], revote: false, win: gagnant() });
   const apres = () => { const v = g.deaths.find(d => g.P[d.u].role === "venge" && pl[d.u]); if (v && reste("i") && vivants(g).length) return phase("avenge", { avenger: v.u }); return bilan(); };
-  const fin = () => { if (g.win === "c" || g.win === "i") for (const u of g.order) if (g.P[u].camp === g.win) g.scores[u] = (g.scores[u] || 0) + (g.win === "c" ? 2 : 5); return phase("end"); };
+  const fin = () => { g.detail = {}; for (const u of g.order) { const v = g.P[u].camp !== g.win ? 0 : g.win === "c" ? 2 : 5, f = (g.fautes || {})[u] || 0; g.detail[u] = { v, f }; g.scores[u] = (g.scores[u] || 0) + v - f * MALUS; } return phase("end"); };
 
   /* joueurs partis ou retirés */
   const partis = vivants(g).filter(u => !pl[u]);
@@ -81,7 +81,7 @@ function avancer(g0, pl, st, force) {
   if (g.phase === "talk") {
     if (!force && (parleur(g, pl, st) || !att.every(u => pret(g, u, st)))) return null;
     if (g.ecrit) { const c = {}; vivants(g).forEach(u => { if (st[u] && st[u].c) c[u] = String(st[u].c).slice(0, 40); }); g.hist.push({ turn: g.turn, c }); }
-    return phase("vote", { tied: [], revote: false, votes: {}, deaths: [], malus: [] });
+    return phase("vote", { tied: [], revote: false, votes: {}, deaths: [] });
   }
   if (g.phase === "vote") {
     if (!force && !att.every(u => valide(g, u, st) || !cibles(g, u).length)) return null;

@@ -47,11 +47,11 @@ const srv = http.createServer((q, r) => { const u = new URL(q.url, "http://x"); 
       const acteurs = g.phase === "vote" ? g.order.filter(u => g.P[u].alive || g.P[u].role === "ghost") : g.phase === "just" ? g.order.filter(u => g.P[u].role === "just") : g.phase === "avenge" ? [g.avenger] : g.order.filter(u => g.P[u].alive);
       if (!vu[cap]) { vu[cap] = 1; await shot(ids[acteurs[0]], "4-" + cap); }
       if (g.phase === "talk") { if (g.ecrit) for (const u of acteurs) { await ids[u].fill("#ind", "indice " + s); await ids[u].click("#fi .btn"); await ids[u].waitForSelector("#fi", { state: "detached" }); } for (const u of acteurs) await ids[u].click("#pret"); }
-      else if (g.phase === "result") { if (g.malus && g.malus.length) { assert((await h.textContent("#app")).includes("Mauvaise pioche")); if (!vu.malus) { vu.malus = 1; if (OUT) await h.screenshot({ path: OUT + "/7-malus.png", fullPage: true }); } } await h.click("#force"); }
+      else if (g.phase === "result") { assert(!/pioche|points|mauvais vote/i.test(await h.textContent("#app")), "indice de points pendant la partie"); await h.click("#force"); }
       else for (const u of acteurs) { const c = ids[u].locator("[data-c]"), n = await c.count(); assert(n > 0 || g.revote); if (!n) continue; await c.nth(Math.floor(Math.random() * n)).click(); if (!vu[cap + "s"]) { vu[cap + "s"] = 1; await shot(ids[u], "5-" + cap); } await ids[u].click("#vote"); }
       await attendre(chg);
     }
-    for (const u of U) await ids[u].waitForSelector(".deuxmots"); if (!partie) { await shot(h, "6-fin"); }
+    for (const u of U) await ids[u].waitForSelector(".deuxmots"); { const g = G(); for (const u of U) { const d = g.detail[u]; assert(g.P[u].camp === "c" || d.f === 0); } if (Object.values(g.detail).some(d => d.f && d.v) && !vu.calcul) { vu.calcul = 1; if (OUT) await h.screenshot({ path: OUT + "/6-fin.png", fullPage: true }); } }
     for (const p of P) assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "déborde");
   }
   /* l'hôte ferme son téléphone en plein jeu : un autre prend le relais ; puis rechargement */

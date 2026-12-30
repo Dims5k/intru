@@ -123,7 +123,7 @@ function regles() {
   dlg.innerHTML = `<h2>Comment on joue</h2><p>Chacun reçoit un mot en secret sur son téléphone. L'intrus a un mot proche, mais différent : pomme pour les uns, poire pour lui.</p>
   <p>À tour de rôle, chacun décrit son mot sans le dire. Trop vague, tu parais suspect. Trop précis, tu donnes le mot à l'intrus.</p><p>Ensuite, tout le monde vote. Le plus désigné est éliminé et son camp est révélé.</p>
   <p><b>Les civils gagnent</b> quand il n'y a plus d'intrus. <b>L'intrus gagne</b> s'il ne reste qu'un civil.</p>
-  <p><b>Les points.</b> Victoire des civils : +2 pour chaque civil. Victoire de l'intrus : +5 pour lui. Si ton vote fait éliminer un civil : −${MALUS}.</p>
+  <p><b>Les points.</b> Victoire des civils : +2 pour chaque civil. Victoire de l'intrus : +5 pour lui. Un civil dont le vote fait éliminer un autre civil : −${MALUS}. L'intrus, lui, ne perd jamais de points. Le calcul s'affiche à la fin de la partie.</p>
   <h2>Les rôles</h2>${Object.values(ROLES).map(r => `<p><b>${r.nom}.</b> ${r.txt}</p>`).join("")}<p>Un rôle peut tomber sur un civil comme sur un intrus.</p><button class="btn">Fermer</button>`;
   $(".btn", dlg).onclick = () => dlg.close(); dlg.showModal();
 }
@@ -206,14 +206,14 @@ function jeu() {
   else if (g.phase === "result") {
     const n = {}; Object.values(g.votes).forEach(t => { n[t] = (n[t] || 0) + 1; });
     html = `${g.deaths.length ? morts() : `<h1>Personne n'est éliminé</h1><p class="sous">Les votes n'ont pas pu départager.</p>`}
-    ${(g.malus || []).length ? `<section class="carte"><h2>Mauvaise pioche : −${MALUS} points</h2><p>${g.malus.map(nom).join(", ")} ${g.malus.length > 1 ? "ont" : "a"} voté contre un civil.</p></section>` : ""}
     ${Object.keys(g.votes).length ? `<section class="carte"><h2>Les votes</h2><ul class="liste">${Object.keys(n).sort((a, b) => n[b] - n[a]).map(t => `<li>${av(g.P[t])}<span class="n">${nom(t)}<small class="sous" style="display:block;font-weight:400">Vote de ${Object.keys(g.votes).filter(u => g.votes[u] === t).map(nom).join(", ")}</small></span><b>${n[t]}</b></li>`).join("")}</ul></section>` : ""}
     ${h ? `<button class="btn" id="force">${g.win ? "Voir qui a gagné" : "Tour suivant"}</button>` : `<p class="sous">${esc((P[S.room.meta.host] || {}).name || "L'hôte")} lance la suite.</p>`}`;
   } else if (g.phase === "end") {
     const plusieurs = g.order.filter(u => g.P[u].camp === "i").length > 1;
     html = `<h1>${g.win === "c" ? "Les civils ont gagné" : g.win === "i" ? (plusieurs ? "Les intrus ont gagné" : "L'intrus a gagné") : "Tout le monde est éliminé"}</h1>
     <div class="deuxmots"><div><b>${esc(g.mots.c)}</b>Civils</div><div class="i"><b>${esc(g.mots.i)}</b>${plusieurs ? "Intrus" : "L'intrus"}</div></div>
-    <section class="carte"><h2>Scores</h2><ul class="liste">${g.order.slice().sort((a, b) => g.scores[b] - g.scores[a]).map(u => `<li>${av(g.P[u])}<span class="n">${nom(u)}<small class="sous" style="display:block;font-weight:400">${g.P[u].camp === "i" ? "Intrus" : "Civil"}${g.P[u].role ? ", " + ROLES[g.P[u].role].nom : ""}</small></span><b>${String(g.scores[u]).replace("-", "−")}</b></li>`).join("")}</ul></section>
+    <section class="carte"><h2>Classement</h2><ul class="liste">${g.order.slice().sort((a, b) => g.scores[b] - g.scores[a]).map(u => { const d = (g.detail || {})[u] || { v: 0, f: 0 }, c = [d.v ? `victoire +${d.v}` : "défaite 0", d.f ? `${d.f} mauvais vote${d.f > 1 ? "s" : ""} −${d.f * MALUS}` : ""].filter(Boolean).join(", ");
+      return `<li>${av(g.P[u])}<span class="n">${nom(u)}<small class="sous" style="display:block;font-weight:400">${g.P[u].camp === "i" ? "Intrus" : "Civil"}${g.P[u].role ? ", " + ROLES[g.P[u].role].nom : ""}<br>${c}</small></span><span class="note"><b class="tot">${String(g.scores[u]).replace("-", "−")}</b><br>total</span></li>`; }).join("")}</ul></section>
     ${h ? `<button class="btn" id="re" ${Object.keys(P).length < MIN ? "disabled" : ""}>Rejouer</button><button class="btn vide" id="sal">Changer les réglages</button>` : `<p class="sous">${esc((P[S.room.meta.host] || {}).name || "L'hôte")} peut relancer une partie.</p>`}`;
   }
   /* l'écran du mot ne se redessine pas sous le doigt */
